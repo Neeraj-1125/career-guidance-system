@@ -402,6 +402,42 @@ Rules:
         return {'reply': response.choices[0].message.content}
     except Exception as e:
         return {'reply': f'Error: {str(e)}'}
+    
+@app.route('/forgot-password', methods=['GET', 'POST'])
+def forgot_password():
+    error = None
+    success = None
+
+    if request.method == 'POST':
+        email = request.form['email'].strip()
+        new_password = request.form['new_password'].strip()
+        confirm_password = request.form['confirm_password'].strip()
+
+        if not email or not new_password or not confirm_password:
+            error = "All fields are required."
+        elif new_password != confirm_password:
+            error = "Passwords do not match."
+        elif len(new_password) < 6:
+            error = "Password must be at least 6 characters."
+        else:
+            conn = get_db()
+            user = conn.execute(
+                "SELECT * FROM users WHERE email=?", (email,)
+            ).fetchone()
+
+            if user:
+                conn.execute(
+                    "UPDATE users SET password=? WHERE email=?",
+                    (hash_password(new_password), email)
+                )
+                conn.commit()
+                conn.close()
+                success = "Password reset successful! You can now login."
+            else:
+                conn.close()
+                error = "No account found with this email."
+
+    return render_template('forgot_password.html', error=error, success=success)
 
 if __name__ == '__main__':
     app.run(debug=True)
