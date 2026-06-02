@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-blue-600 text-white px-8 py-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold">Career Guidance System</h1>
+    <div class="flex items-center gap-6">
+        <a href="/dashboard" class="text-white hover:text-blue-200 text-sm font-medium">🏠 Home</a>
+        <a href="/career-input" class="text-white hover:text-blue-200 text-sm font-medium">🎯 Career</a>
+        <a href="/chatbot" class="text-white hover:text-blue-200 text-sm font-medium">🤖 ChatBot</a>
+        <a href="/careers" class="text-white hover:text-blue-200 text-sm font-medium">📋 Browse</a>
+        <a href="/profile" class="text-white hover:text-blue-200 text-sm font-medium">👤 Profile</a>
+        <span class="text-blue-200 text-sm">Welcome, <strong class="text-white">{{ name }}</strong>!</span>
+        <a href="/logout"
+           class="bg-white text-blue-600 px-4 py-1 rounded-full font-semibold hover:bg-gray-100 text-sm">
+           Logout
+        </a>
+    </div>
+</nav>
+
+    <!-- Main Content -->
+    <div class="max-w-4xl mx-auto mt-12 px-4">
+
+        <h2 class="text-3xl font-bold text-gray-800 mb-2">Hello, {{ name }}! 👋</h2>
+        <p class="text-gray-500 mb-10">What would you like to do today?</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <!-- Card 1 -->
+            <div class="bg-white rounded-2xl shadow p-6 hover:shadow-lg transition">
+                <div class="text-4xl mb-4">🎯</div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">I Have a Career Goal</h3>
+                <p class="text-gray-500 mb-4">
+                    Enter your desired career and current skills.
+                    We'll show you what's missing and how to get there.
+                </p>
+                <a href="/career-input"
+                   class="inline-block bg-blue-600 text-white px-6 py-2 rounded-full hover:bg-blue-700">
+                   Get Started →
+                </a>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-white rounded-2xl shadow p-6 hover:shadow-lg transition">
+                <div class="text-4xl mb-4">🔍</div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Explore Careers</h3>
+                <p class="text-gray-500 mb-4">
+                    Not sure what career to pick?
+                    Answer a few questions and we'll recommend the best path for you.
+                </p>
+                <a href="/explore"
+                   class="inline-block bg-green-500 text-white px-6 py-2 rounded-full hover:bg-green-600">
+                   Explore →
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Recent Searches -->
+    {% if history %}
+    <div class="mt-12">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">Your Recent Searches</h3>
+        <div class="bg-white rounded-2xl shadow overflow-hidden">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-500 uppercase text-xs">
+                    <tr>
+                        <th class="px-6 py-3 text-left">Career</th>
+                        <th class="px-6 py-3 text-left">Match Score</th>
+                        <th class="px-6 py-3 text-left">Missing Skills</th>
+                        <th class="px-6 py-3 text-left">Date</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for item in history %}
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-6 py-4 font-medium text-slate-800">{{ item['career_goal'].title() }}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold
+                                {% if item['match_score'] >= 70 %} bg-green-100 text-green-700
+                                {% elif item['match_score'] >= 40 %} bg-yellow-100 text-yellow-700
+                                {% else %} bg-red-100 text-red-700 {% endif %}">
+                                {{ item['match_score'] }}%
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-slate-500">{{ item['missing_skills'] }}</td>
+                        <td class="px-6 py-4 text-slate-400">{{ item['created_at'][:10] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+</body>
+</html>

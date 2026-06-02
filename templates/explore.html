@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SmartPath | Explore Careers</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-slate-100 min-h-screen">
+
+<!-- Navbar -->
+<nav class="bg-blue-600 text-white px-8 py-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold">Career Guidance System</h1>
+    <div class="flex items-center gap-6">
+        <a href="/dashboard" class="text-white hover:text-blue-200 text-sm font-medium">🏠 Home</a>
+        <a href="/career-input" class="text-white hover:text-blue-200 text-sm font-medium">🎯 Career</a>
+        <a href="/chatbot" class="text-white hover:text-blue-200 text-sm font-medium">🤖 ChatBot</a>
+        <a href="/careers" class="text-white hover:text-blue-200 text-sm font-medium">📋 Browse</a>
+        <a href="/profile" class="text-white hover:text-blue-200 text-sm font-medium">👤 Profile</a>
+        <a href="/logout" class="bg-white text-blue-600 px-4 py-1 rounded-full font-semibold hover:bg-gray-100 text-sm">Logout</a>
+    </div>
+</nav>
+
+<div class="max-w-4xl mx-auto px-4 py-10">
+
+    <div class="mb-8">
+        <a href="/dashboard" class="text-sm text-slate-500 hover:text-blue-600">← Back to Dashboard</a>
+        <h2 class="text-3xl font-bold text-slate-800 mt-2">Explore Careers 🔍</h2>
+        <p class="text-slate-500 mt-1">Answer a few questions and we'll recommend the best careers for you.</p>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 mb-10">
+        <form action="/explore" method="POST">
+
+            <!-- Interests -->
+            <div class="mb-8">
+                <h3 class="text-lg font-bold text-slate-800 mb-1">What are your interests?</h3>
+                <p class="text-slate-500 text-sm mb-4">Select all that apply.</p>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    {% set interest_list = [
+                        ("programming", "💻 Programming"),
+                        ("design", "🎨 Design"),
+                        ("science", "🔬 Science & Medicine"),
+                        ("business", "💼 Business & Finance"),
+                        ("government", "🏛️ Government & Civil Services"),
+                        ("arts", "🎭 Arts & Media"),
+                        ("sports", "⚽ Sports & Fitness"),
+                        ("teaching", "📚 Teaching & Education"),
+                        ("law", "⚖️ Law & Justice")
+                    ] %}
+                    {% for value, label in interest_list %}
+                    <label class="cursor-pointer">
+                        <input type="checkbox" name="interests" value="{{ value }}" class="hidden peer"/>
+                        <div class="p-3 border-2 border-slate-200 rounded-xl text-center text-sm font-medium
+                                    peer-checked:border-blue-500 peer-checked:bg-blue-50 peer-checked:text-blue-700
+                                    hover:border-blue-300 transition-all">
+                            {{ label }}
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Work Type -->
+            <div class="mb-8">
+                <h3 class="text-lg font-bold text-slate-800 mb-1">What type of work do you prefer?</h3>
+                <p class="text-slate-500 text-sm mb-4">Select one.</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {% set work_types = [
+                        ("technical", "🔧 Technical & Analytical"),
+                        ("creative", "🎨 Creative & Visual"),
+                        ("people", "🤝 Working with People"),
+                        ("business", "📊 Business & Management")
+                    ] %}
+                    {% for value, label in work_types %}
+                    <label class="cursor-pointer">
+                        <input type="radio" name="work_type" value="{{ value }}" class="hidden peer"/>
+                        <div class="p-3 border-2 border-slate-200 rounded-xl text-center text-sm font-medium
+                                    peer-checked:border-green-500 peer-checked:bg-green-50 peer-checked:text-green-700
+                                    hover:border-green-300 transition-all">
+                            {{ label }}
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Education -->
+            <div class="mb-8">
+                <h3 class="text-lg font-bold text-slate-800 mb-1">Your current education level?</h3>
+                <p class="text-slate-500 text-sm mb-4">Select one.</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {% set edu_levels = [
+                        ("10th", "10th Class"),
+                        ("intermediate", "Intermediate / 12th"),
+                        ("diploma", "Diploma"),
+                        ("btech", "BTech / BE"),
+                        ("degree", "Degree / BA / BSc"),
+                        ("pg", "Post Graduation"),
+                        ("ms", "MS / PhD")
+                    ] %}
+                    {% for value, label in edu_levels %}
+                    <label class="cursor-pointer">
+                        <input type="radio" name="education" value="{{ value }}" class="hidden peer"/>
+                        <div class="p-3 border-2 border-slate-200 rounded-xl text-center text-sm font-medium
+                                    peer-checked:border-purple-500 peer-checked:bg-purple-50 peer-checked:text-purple-700
+                                    hover:border-purple-300 transition-all">
+                            {{ label }}
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <button type="submit"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition-colors text-lg">
+                Find My Best Careers 🚀
+            </button>
+        </form>
+    </div>
+
+    <!-- Results -->
+    {% if recommended %}
+    <div>
+        <h3 class="text-2xl font-bold text-slate-800 mb-6">🎯 Your Top Career Recommendations</h3>
+        <div class="space-y-6">
+            {% for item in recommended %}
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                <div class="flex items-start justify-between mb-4">
+                    <div>
+                        <span class="text-blue-600 text-xs font-bold uppercase tracking-wider">
+                            #{{ loop.index }} Recommendation
+                        </span>
+                        <h4 class="text-2xl font-bold text-slate-800 mt-1">{{ item.name }}</h4>
+                        <p class="text-slate-500 text-sm mt-1">{{ item.data.market_insight }}</p>
+                    </div>
+                    <div class="text-center flex-shrink-0 ml-4">
+                        <div class="w-16 h-16 rounded-full flex items-center justify-center font-bold text-lg
+                            {% if item.score >= 70 %} bg-green-100 text-green-700
+                            {% elif item.score >= 40 %} bg-yellow-100 text-yellow-700
+                            {% else %} bg-blue-100 text-blue-700 {% endif %}">
+                            {{ item.score }}%
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Match</p>
+                    </div>
+                </div>
+
+                <!-- Required Skills -->
+                <div class="mb-4">
+                    <p class="text-sm font-semibold text-slate-700 mb-2">Key Skills Needed:</p>
+                    <div class="flex flex-wrap gap-2">
+                        {% for skill in item.data.required_skills %}
+                        <span class="bg-slate-100 text-slate-600 px-3 py-1 rounded-full text-xs font-medium">
+                            {{ skill }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- First 3 Roadmap Steps -->
+                <div class="mb-4">
+                    <p class="text-sm font-semibold text-slate-700 mb-2">How to Get Started:</p>
+                    <ol class="space-y-1">
+                        {% for step in item.data.roadmap[:3] %}
+                        <li class="text-sm text-slate-600 flex items-start gap-2">
+                            <span class="text-blue-500 font-bold flex-shrink-0">{{ loop.index }}.</span>
+                            {{ step }}
+                        </li>
+                        {% endfor %}
+                    </ol>
+                </div>
+
+                <a href="/career-input"
+                   class="inline-block bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full text-sm font-semibold transition-colors">
+                    Analyze This Career →
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+</body>
+</html>

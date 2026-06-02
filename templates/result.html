@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SmartPath | Your Career Roadmap</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-slate-100 min-h-screen">
+
+<!-- Navbar -->
+<header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+        <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+        </div>
+        <span class="text-lg font-bold text-blue-600">SmartPath</span>
+    </div>
+    <div class="flex gap-4">
+        <a href="/dashboard" class="text-sm text-slate-600 hover:text-blue-600 font-medium">← Back to Dashboard</a>
+        <a href="/chatbot" class="text-white hover:text-blue-200 text-sm font-medium">🤖 ChatBot</a>
+        <a href="/logout" class="text-sm bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-lg font-medium">Logout</a>
+    </div>
+</header>
+
+<main class="max-w-4xl mx-auto px-4 py-10">
+
+    <!-- Header -->
+    <div class="mb-8">
+        <p class="text-blue-600 text-sm font-bold uppercase tracking-wider mb-1">Your Analysis</p>
+        <h1 class="text-4xl font-bold text-slate-800">{{ career }}</h1>
+        <p class="text-slate-500 mt-2">Here's your personalized skill gap analysis and learning roadmap.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-6">
+
+        <!-- Left Column -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <!-- Match Score Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                <h2 class="text-lg font-bold text-slate-800 mb-4">Match Score</h2>
+                <div class="flex items-center gap-4">
+                    <div class="relative w-24 h-24 flex-shrink-0">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="40" fill="none" stroke="#e2e8f0" stroke-width="10"/>
+                            <circle cx="50" cy="50" r="40" fill="none" stroke="#2563eb" stroke-width="10"
+                                stroke-dasharray="251.2"
+                                stroke-dashoffset="{{ 251.2 - (251.2 * match_score / 100) }}"
+                                stroke-linecap="round"/>
+                        </svg>
+                        <span class="absolute inset-0 flex items-center justify-center text-xl font-bold text-slate-800">
+                            {{ match_score }}%
+                        </span>
+                    </div>
+                    <div>
+                        {% if match_score >= 70 %}
+                        <p class="text-green-600 font-bold text-lg">Great match! 🎉</p>
+                        <p class="text-slate-500 text-sm mt-1">You already have a strong foundation. Focus on the missing skills below.</p>
+                        {% elif match_score >= 40 %}
+                        <p class="text-yellow-600 font-bold text-lg">Good start! 💪</p>
+                        <p class="text-slate-500 text-sm mt-1">You have some skills already. Keep building on them.</p>
+                        {% else %}
+                        <p class="text-red-500 font-bold text-lg">Just starting out 🚀</p>
+                        <p class="text-slate-500 text-sm mt-1">No worries! Everyone starts somewhere. Follow the roadmap below.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skills You Have -->
+            {% if known_skills %}
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-6 h-6 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-xs">✓</span>
+                    Skills You Already Have
+                </h2>
+                <div class="flex flex-wrap gap-2">
+                    {% for skill in known_skills %}
+                    <span class="bg-green-50 text-green-700 border border-green-200 px-4 py-2 rounded-full text-sm font-medium">
+                        ✓ {{ skill.title() }}
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Missing Skills -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="w-6 h-6 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center text-xs">!</span>
+                    Skills to Learn
+                </h2>
+                {% if missing_skills %}
+                <div class="flex flex-wrap gap-2">
+                    {% for skill in missing_skills %}
+                    <span class="bg-orange-50 text-orange-700 border border-orange-200 px-4 py-2 rounded-full text-sm font-medium">
+                        {{ skill.title() }}
+                    </span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-green-600 font-medium">🎉 You have all the required skills!</p>
+                {% endif %}
+            </div>
+
+            <!-- Roadmap -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                <h2 class="text-lg font-bold text-slate-800 mb-6">Learning Roadmap</h2>
+                <div class="relative pl-8 space-y-8">
+                    <div class="absolute left-3 top-0 bottom-0 w-0.5 bg-slate-200"></div>
+                    {% for step in roadmap %}
+                    <div class="relative">
+                        <div class="absolute -left-8 top-1 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold
+                            {% if loop.index == 1 %} bg-blue-600 text-white
+                            {% else %} bg-slate-200 text-slate-600
+                            {% endif %}">
+                            {{ loop.index }}
+                        </div>
+                        <p class="text-slate-700 font-medium">{{ step }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="space-y-6">
+
+            <!-- Market Insight -->
+            <div class="bg-blue-600 text-white rounded-2xl p-6">
+                <p class="text-blue-200 text-xs font-bold uppercase tracking-wider mb-2">Market Insight</p>
+                <p class="font-medium text-sm leading-relaxed">{{ market_insight }}</p>
+            </div>
+
+            <!-- Tips -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                <p class="text-slate-800 font-bold mb-3">💡 Quick Tips</p>
+                <ul class="space-y-2 text-sm text-slate-600">
+                    <li>• Build projects as you learn</li>
+                    <li>• Join communities on LinkedIn</li>
+                    <li>• Contribute to open source</li>
+                    <li>• Track your daily progress</li>
+                </ul>
+            </div>
+
+            <!-- Try Another -->
+            <a href="/dashboard" class="block w-full text-center bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl transition-colors">
+                ← Try Another Career
+            </a>
+
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

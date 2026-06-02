@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SmartPath | Career ChatBot</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+    body { font-family: 'Inter', sans-serif; }
+    #chat-box { scroll-behavior: smooth; }
+    .typing-dot {
+        width: 8px; height: 8px;
+        background: #94a3b8;
+        border-radius: 50%;
+        animation: bounce 1.2s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+        0%, 60%, 100% { transform: translateY(0); }
+        30% { transform: translateY(-6px); }
+    }
+    /* Markdown-like formatting */
+    .bot-message strong { font-weight: 700; }
+    .bot-message ul { list-style: disc; padding-left: 1.2rem; margin-top: 0.3rem; }
+    .bot-message ol { list-style: decimal; padding-left: 1.2rem; margin-top: 0.3rem; }
+    .bot-message li { margin-bottom: 0.2rem; }
+    .bot-message p { margin-bottom: 0.4rem; }
+</style>
+</head>
+<body class="bg-slate-100 min-h-screen flex flex-col">
+
+<!-- Navbar -->
+<nav class="bg-blue-600 text-white px-8 py-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold">Career Guidance System</h1>
+    <div class="flex items-center gap-6">
+        <a href="/dashboard" class="text-white hover:text-blue-200 text-sm font-medium">🏠 Home</a>
+        <a href="/career-input" class="text-white hover:text-blue-200 text-sm font-medium">🎯 Career</a>
+        <a href="/careers" class="text-white hover:text-blue-200 text-sm font-medium">📋 Browse</a>
+        <a href="/explore" class="text-white hover:text-blue-200 text-sm font-medium">🔍 Explore</a>
+        <a href="/chatbot" class="text-white hover:text-blue-200 text-sm font-medium">🤖 ChatBot</a>
+        <a href="/profile" class="text-white hover:text-blue-200 text-sm font-medium">👤 Profile</a>
+        <a href="/logout" class="bg-white text-blue-600 px-4 py-1 rounded-full font-semibold hover:bg-gray-100 text-sm">Logout</a>
+    </div>
+</nav>
+
+<!-- Chat Container -->
+<div class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 flex flex-col" style="height: calc(100vh - 64px);">
+
+    <!-- Header -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mb-4 flex items-center gap-4">
+        <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-2xl">🤖</div>
+        <div>
+            <h2 class="text-lg font-bold text-slate-800">SmartPath Career Assistant</h2>
+            <p class="text-sm text-green-500 font-medium flex items-center gap-1">
+                <span class="w-2 h-2 bg-green-500 rounded-full inline-block"></span>
+                Online — Powered by Gemini AI
+            </p>
+        </div>
+        <div class="ml-auto text-right">
+            <p class="text-xs text-slate-400">Ask me about careers, salaries,</p>
+            <p class="text-xs text-slate-400">resources, exams & more!</p>
+        </div>
+    </div>
+
+    <!-- Chat Box -->
+    <div id="chat-box" class="flex-1 bg-white rounded-2xl shadow-sm border border-slate-100 p-6 overflow-y-auto mb-4 space-y-4">
+
+        <!-- Welcome Message -->
+        <div class="flex items-start gap-3">
+            <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-sm flex-shrink-0">🤖</div>
+            <div class="bg-slate-50 rounded-2xl rounded-tl-none px-4 py-3 max-w-lg">
+                <p class="text-slate-800 text-sm font-medium mb-2">Hello, {{ name }}! 👋 I'm your SmartPath Career Assistant.</p>
+                <p class="text-slate-600 text-sm mb-3">I can help you with:</p>
+                <ul class="text-sm text-slate-600 space-y-1">
+                    <li>🎯 Career guidance & roadmaps</li>
+                    <li>💰 Salary information in India</li>
+                    <li>📚 Learning resources & YouTube channels</li>
+                    <li>📝 Exam info (UPSC, NEET, JEE, IBPS etc.)</li>
+                    <li>🔍 Comparing career options</li>
+                </ul>
+                <p class="text-slate-500 text-sm mt-3">What would you like to know? 😊</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Quick Questions -->
+    <div class="flex flex-wrap gap-2 mb-4">
+        <p class="text-xs text-slate-400 w-full mb-1">Quick questions:</p>
+        <button onclick="sendQuick('What is the salary of a Software Engineer in India?')"
+            class="bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full text-xs hover:border-blue-400 hover:text-blue-600 transition-colors">
+            💰 Software Engineer salary?
+        </button>
+        <button onclick="sendQuick('How to prepare for UPSC exam?')"
+            class="bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full text-xs hover:border-blue-400 hover:text-blue-600 transition-colors">
+            🏛️ How to prepare for UPSC?
+        </button>
+        <button onclick="sendQuick('What skills do I need to become a Data Scientist?')"
+            class="bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full text-xs hover:border-blue-400 hover:text-blue-600 transition-colors">
+            📊 Skills for Data Scientist?
+        </button>
+        <button onclick="sendQuick('Best YouTube channels to learn Web Development?')"
+            class="bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full text-xs hover:border-blue-400 hover:text-blue-600 transition-colors">
+            📺 Web Dev YouTube channels?
+        </button>
+        <button onclick="sendQuick('Compare IAS officer vs Software Engineer career')"
+            class="bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full text-xs hover:border-blue-400 hover:text-blue-600 transition-colors">
+            ⚖️ IAS vs Software Engineer?
+        </button>
+    </div>
+
+    <!-- Input Box -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-3 flex gap-3 items-end">
+        <textarea
+            id="user-input"
+            rows="1"
+            placeholder="Ask me anything about careers, salaries, exams, resources..."
+            class="flex-1 border-0 outline-none resize-none text-sm text-slate-700 placeholder-slate-400 max-h-32"
+            onkeydown="handleKey(event)"
+            oninput="autoResize(this)"></textarea>
+        <button onclick="sendMessage()"
+            id="send-btn"
+            class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors flex items-center gap-2 flex-shrink-0">
+            Send
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+            </svg>
+        </button>
+    </div>
+
+</div>
+
+<script>
+    function autoResize(el) {
+        el.style.height = 'auto';
+        el.style.height = el.scrollHeight + 'px';
+    }
+
+    function handleKey(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    }
+
+    function sendQuick(message) {
+        document.getElementById('user-input').value = message;
+        sendMessage();
+    }
+
+    function formatText(text) {
+        // Convert **bold** to <strong>
+        text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        // Convert * bullet points
+        text = text.replace(/^\* (.+)$/gm, '<li>$1</li>');
+        // Convert numbered lists
+        text = text.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+        // Wrap consecutive <li> in <ul>
+        text = text.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+        // Convert newlines to <br>
+        text = text.replace(/\n/g, '<br>');
+        return text;
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById('user-input');
+        const message = input.value.trim();
+        if (!message) return;
+
+        // Disable send button
+        document.getElementById('send-btn').disabled = true;
+        document.getElementById('send-btn').classList.add('opacity-50');
+
+        // Add user message
+        addMessage(message, 'user');
+        input.value = '';
+        input.style.height = 'auto';
+
+        // Show typing indicator
+        const typingId = showTyping();
+
+        try {
+            const response = await fetch('/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: message })
+            });
+
+            const data = await response.json();
+            removeTyping(typingId);
+            addMessage(data.reply, 'bot');
+
+        } catch (error) {
+            removeTyping(typingId);
+            addMessage('Sorry, something went wrong. Please try again!', 'bot');
+        }
+
+        // Re-enable send button
+        document.getElementById('send-btn').disabled = false;
+        document.getElementById('send-btn').classList.remove('opacity-50');
+    }
+
+    function addMessage(text, sender) {
+        const chatBox = document.getElementById('chat-box');
+
+        if (sender === 'user') {
+            chatBox.innerHTML += `
+                <div class="flex items-start gap-3 justify-end">
+                    <div class="bg-blue-600 text-white rounded-2xl rounded-tr-none px-4 py-3 max-w-lg">
+                        <p class="text-sm">${text}</p>
+                    </div>
+                    <div class="w-8 h-8 bg-slate-300 rounded-full flex items-center justify-center text-sm flex-shrink-0">👤</div>
+                </div>`;
+        } else {
+            chatBox.innerHTML += `
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-sm flex-shrink-0">🤖</div>
+                    <div class="bg-slate-50 rounded-2xl rounded-tl-none px-4 py-3 max-w-lg bot-message">
+                        <p class="text-slate-800 text-sm leading-relaxed">${formatText(text)}</p>
+                    </div>
+                </div>`;
+        }
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function showTyping() {
+        const id = 'typing-' + Date.now();
+        const chatBox = document.getElementById('chat-box');
+        chatBox.innerHTML += `
+            <div id="${id}" class="flex items-start gap-3">
+                <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-sm flex-shrink-0">🤖</div>
+                <div class="bg-slate-50 rounded-2xl rounded-tl-none px-4 py-3">
+                    <div class="flex gap-1 items-center h-5">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            </div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return id;
+    }
+
+    function removeTyping(id) {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+    }
+</script>
+
+</body>
+</html>

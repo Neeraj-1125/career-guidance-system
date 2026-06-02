@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SmartPath | Career Input</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-slate-100 min-h-screen">
+
+<!-- Navbar -->
+<nav class="bg-blue-600 text-white px-8 py-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold">Career Guidance System</h1>
+    <div class="flex items-center gap-6">
+        <a href="/dashboard" class="text-white hover:text-blue-200 text-sm font-medium">🏠 Home</a>
+        <a href="/career-input" class="text-white hover:text-blue-200 text-sm font-medium">🎯 Career</a>
+        <a href="/chatbot" class="text-white hover:text-blue-200 text-sm font-medium">🤖 ChatBot</a>
+        <a href="/careers" class="text-white hover:text-blue-200 text-sm font-medium">📋 Browse</a>
+        <a href="/explore" class="text-white hover:text-blue-200 text-sm font-medium">🔍 Explore</a>
+        <a href="/profile" class="text-white hover:text-blue-200 text-sm font-medium">👤 Profile</a>
+        <a href="/logout" class="bg-white text-blue-600 px-4 py-1 rounded-full font-semibold hover:bg-gray-100 text-sm">Logout</a>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<div class="flex items-center justify-center py-16 px-4">
+<div class="w-full max-w-lg bg-white rounded-2xl shadow-xl p-8 border border-slate-100">
+
+    <div class="flex items-center gap-3 mb-8">
+        <a href="/dashboard" class="text-slate-400 hover:text-slate-600">
+            ← Back
+        </a>
+        <h2 class="text-2xl font-bold text-slate-800">Define Your Path</h2>
+    </div>
+
+    <form action="/result" method="POST" class="space-y-6">
+        <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Desired Career Role</label>
+            <input
+                name="career"
+                type="text"
+                required
+                placeholder="e.g. Web Developer, Data Scientist, Doctor"
+                class="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Your Current Skills</label>
+            <textarea
+                name="skills"
+                rows="3"
+                required
+                placeholder="e.g. HTML, CSS, Python"
+                class="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+            <p class="text-xs text-slate-400 mt-1">Separate skills with commas</p>
+        </div>
+        <button type="submit"
+            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition-colors">
+            Generate Roadmap →
+        </button>
+    </form>
+
+</div>
+</div>
+
+</body>
+</html>
